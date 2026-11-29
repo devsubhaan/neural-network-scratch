@@ -1,10 +1,15 @@
 import numpy as np
-from sklearn.datasets import fetch_openml
-from training import config
+#from sklearn.datasets import fetch_openml
+from src.nn_scratch.training import config
 from src.nn_scratch.utils import one_hot
 from src.nn_scratch.network import Network
+from src.nn_scratch.layers import Dense, ReLU
 from src.nn_scratch.optimizers import SGD
+from src.nn_scratch.activations import softmax
+from src.nn_scratch.initializers import xavier_init
+from src.nn_scratch.losses import categorical_cross_entropy, categorical_cross_entropy_derivative
 from src.nn_scratch.metrics import accuracy
+
 
 def main():
     rng = np.random.default_rng(config.SEED)
@@ -15,9 +20,12 @@ def main():
     x = rng.standard_normal((200, 20))
     labels = rng.integers(0, 3, size=200)
     n_classes = 3
-    y_onehot = one_hot(labels, n_classes)
 
-    network = Network([Dense(20, config.HIDDEN, rng), ReLU(), 
+    x, labels = x[:20], labels[:20]        
+    y_onehot = one_hot(labels, n_classes)   
+
+    
+    network = Network([Dense(20, config.HIDDEN, rng, init=xavier_init), ReLU(), 
     Dense(config.HIDDEN, n_classes, rng)])
     optimizer = SGD(learning_rate=config.LEARNING_RATE)
 
@@ -35,7 +43,7 @@ def main():
 
             logits = network.forward(x_batch)
             probs = softmax(logits)
-            grad = categorical_cross_entrop_derivative(y_batch, probs)
+            grad = categorical_cross_entropy_derivative(y_batch, probs)
             network.backward(grad)
             optimizer.step(network.layers)
 
