@@ -1,5 +1,7 @@
 SEED = 0
 LEARNING_RATE = 0.1
 BATCH_SIZE = 64
-EPOCHS = 10
+EPOCHS = 100
 HIDDEN = 128
+WEIGHTS_PATH = "results/mnist_weights.npz"
+RETRAIN = True

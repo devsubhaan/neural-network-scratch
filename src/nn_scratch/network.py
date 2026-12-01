@@ -1,4 +1,5 @@
 import numpy as np
+from pathlib import Path
 from src.nn_scratch.activations import softmax
 
 class Network:
@@ -25,3 +26,12 @@ class Network:
 
     def predict(self, x: np.ndarray) -> np.ndarray:
         return np.argmax(self.forward(x), axis=1)
+
+    def save(self, path: str) -> None:
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        np.savez(path, *[p for p, _ in self.params()])
+
+    def load(self, path: str) -> None:
+        data = np.load(path)
+        for i, (p, _) in enumerate(self.params()):
+            p[...] = data[f"arr_{i}"]
