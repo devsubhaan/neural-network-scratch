@@ -2,7 +2,7 @@
  
 A multi-layer perceptron implemented from scratch in Python using NumPy, without deep learning frameworks such as PyTorch or TensorFlow.
  
-**Status:** work in progress. The mathematical foundations, activation functions and loss are implemented and tested. Layers, gradient checking and training are under way.
+**Status:** work in progress. Layers, backpropagation, gradient checking and mini-batch SGD training on MNIST are implemented and tested. Further optimisers and experiments are under way.
  
 ---
  
@@ -22,21 +22,21 @@ Core components:
 - [x] Numerically stable softmax cross-entropy loss and its gradient
 - [x] Backpropagation derived by hand (scalar, vector and batch forms) in [`docs/derivations.md`](docs/derivations.md)
 - [x] Unit tests for the activations and the loss (pytest)
-- [ ] Weight initialisation: He and Xavier (in progress)
-- [ ] Dense layer: forward pass (in progress)
-- [ ] Dense layer: backward pass
-- [ ] ReLU layer
-- [ ] Numerical gradient checking
-- [ ] Sequential network class
+- [x] Weight initialisation: He and Xavier
+- [x] Dense layer: forward pass
+- [x] Dense layer: backward pass
+- [x] ReLU layer
+- [x] Numerical gradient checking
+- [x] Sequential network class
 Training:
  
-- [ ] Mini-batch gradient descent training loop
-- [ ] Optimisers: SGD with momentum and Adam
-- [ ] Metrics: accuracy, confusion matrix, precision and recall
+- [x] Mini-batch gradient descent training loop
+- [ ] Optimisers: SGD with momentum and Adam (plain SGD done)
+- [ ] Metrics: accuracy (done), confusion matrix, precision and recall
 Experiments:
  
 - [ ] XOR sanity check with decision boundary plot
-- [ ] MNIST baseline
+- [x] MNIST baseline
 - [ ] Comparison of activations, initialisation schemes and optimisers
 - [ ] Comparison against an equivalent PyTorch model
 - [ ] Speed benchmark
@@ -60,8 +60,14 @@ neural-net-from-scratch/
 ├── src/nn_scratch/
 │   ├── activations.py     # sigmoid, ReLU, softmax and their derivatives
 │   ├── losses.py          # softmax cross-entropy and its gradient
-│   ├── initializers.py    # He and Xavier initialisation (in progress)
-│   └── layers.py          # Layer base class and Dense (in progress)
+│   ├── initializers.py    # He and Xavier initialisation
+│   ├── layers.py          # Layer base class, Dense and ReLU
+│   ├── network.py         # sequential network, save/load
+│   ├── optimizers.py      # SGD
+│   ├── gradient_check.py  # numerical gradient checking
+│   ├── data.py            # MNIST loading
+│   └── training/          # config.py and train.py (MNIST)
+├── src/micrograd/         # scalar autograd engine (micrograd-style)
 ├── tests/                 # pytest unit tests
 ├── docs/
 │   └── derivations.md     # hand-derived backpropagation
@@ -69,7 +75,7 @@ neural-net-from-scratch/
     └── matrix.ipynb       # worked matrix example
 ```
  
-Planned: `network.py`, `optimizers.py`, `gradient_check.py` and an `experiments/` folder.
+Planned: an `experiments/` folder.
  
 ---
  
@@ -84,7 +90,13 @@ python3 -m venv .venv
  
 ## Usage
  
-Training is not implemented yet. This section will show how to train and evaluate the network once the training loop is complete.
+Train a 784-128-10 MLP on MNIST (settings in `src/nn_scratch/training/config.py`):
+
+```bash
+.venv/bin/python -m nn_scratch.training.train
+```
+
+Weights are saved to `results/mnist_weights.npz`. Set `RETRAIN = False` to evaluate the saved weights instead of training again.
  
 ---
  
@@ -100,7 +112,7 @@ No results yet. The planned experiments are listed under Features. This section 
 .venv/bin/python -m pytest
 ```
  
-Current tests cover the activation functions, their derivatives and the loss.
+Tests cover the activations, the loss, the layers, gradient checking, the optimiser and the network (including save/load).
  
 ---
  

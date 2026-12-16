@@ -1,5 +1,5 @@
 import random
-from values import Value
+from micrograd.values import Value
 
 class Module:
     """
@@ -11,7 +11,7 @@ class Module:
         Resets all gradients to 0.0
         Called before every backwards pass
         """
-        for p in self.parameters:
+        for p in self.parameters():
             p.grad = 0
 
     def parameters(self):
@@ -53,7 +53,7 @@ class Neuron(Module):
         Returns string representation of the neuron
         Shows ReLU or linear along with the number of inputs
         """
-        return f"{'Relu' if self.nonlin else 'Linear'} -> Neuron({len(self.w)}"
+        return f"{'Relu' if self.nonlin else 'Linear'} -> Neuron({len(self.w)})"
 
 class Layer(Module):
     """

@@ -1,14 +1,8 @@
 import numpy as np
 
-from src.nn_scratch.layers import Dense, ReLU
-from src.nn_scratch.activations import softmax
-from src.nn_scratch.losses import categorical_cross_entropy, categorical_cross_entropy_derivative
-
-def one_hot(labels: np.ndarray, num_classes: int) -> np.ndarray:
-    """labels: (batch,) ints -> (num_classes, batch)"""
-    out = np.zeros((len(labels), num_classes))
-    out[np.arange(len(labels)), labels] = 1
-    return out
+from nn_scratch.activations import softmax
+from nn_scratch.losses import categorical_cross_entropy, categorical_cross_entropy_derivative
+from nn_scratch.utils import one_hot  # re-exported for tests
 
 def relative_error(a: np.ndarray, b: np.ndarray) -> float:
     """Max relative error between two arrays of the same shape."""

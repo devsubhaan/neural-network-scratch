@@ -1,11 +1,11 @@
 import numpy as np
 
-from src.nn_scratch.layers import Dense, ReLU
-from src.nn_scratch.network import Network
-from src.nn_scratch.optimizers import SGD
-from src.nn_scratch.activations import softmax
-from src.nn_scratch.losses import categorical_cross_entropy_derivative
-from src.nn_scratch.gradient_check import one_hot
+from nn_scratch.layers import Dense, ReLU
+from nn_scratch.network import Network
+from nn_scratch.optimizers import SGD
+from nn_scratch.activations import softmax
+from nn_scratch.losses import categorical_cross_entropy_derivative
+from nn_scratch.gradient_check import one_hot
 
 def test_network_learns(rng):
     # two clusters far apart: one around +5, one around -5
@@ -22,3 +22,20 @@ def test_network_learns(rng):
         optimizer.step(network.layers)
 
     assert np.mean(np.argmax(network.forward(x), axis=1) == labels) > 0.95
+
+def test_save_load_roundtrip(rng, tmp_path):
+    path = tmp_path / "w.npz"
+    a = Network([Dense(3, 4, rng), ReLU(), Dense(4, 2, rng)])
+    a.save(str(path))
+    b = Network([Dense(3, 4, rng), ReLU(), Dense(4, 2, rng)])
+    b.load(str(path))
+    x = rng.standard_normal((5, 3))
+    np.testing.assert_allclose(a.forward(x), b.forward(x))
+
+
+def test_load_rejects_wrong_architecture(rng, tmp_path):
+    import pytest
+    path = tmp_path / "w.npz"
+    Network([Dense(3, 4, rng), ReLU(), Dense(4, 2, rng)]).save(str(path))
+    with pytest.raises(ValueError):
+        Network([Dense(3, 5, rng), ReLU(), Dense(5, 2, rng)]).load(str(path))

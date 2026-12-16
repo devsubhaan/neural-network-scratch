@@ -1,13 +1,7 @@
 import numpy as np
-import sys
 import pytest
-from pathlib import Path
 
-root_path = Path(__file__).resolve().parent.parent
-if str(root_path) not in sys.path:
-    sys.path.append(str(root_path))
-
-from src.nn_scratch.activations import *
+from nn_scratch.activations import *
 
 # python -m pytest tests/test_activations.py -v
 
@@ -62,3 +56,10 @@ def test_relu_and_derivative(input_val, expected_relu, expected_derivative):
 
 def test_softmax(input_val, expected_output):
     np.testing.assert_allclose(softmax(input_val), expected_output, rtol=1e-6)
+
+
+def test_sigmoid_is_stable_for_large_inputs():
+    z = np.array([-1000.0, 1000.0])
+    with np.errstate(over="raise"):
+        np.testing.assert_allclose(sigmoid(z), [0.0, 1.0])
+        np.testing.assert_allclose(sigmoid_derivative(z), [0.0, 0.0])

@@ -1,5 +1,5 @@
 import numpy as np
-from src.nn_scratch.losses import categorical_cross_entropy, categorical_cross_entropy_derivative
+from nn_scratch.losses import categorical_cross_entropy, categorical_cross_entropy_derivative
 
 Y_PRED = np.array([[0.7, 0.2, 0.1], [0.1, 0.3, 0.6]])
 Y_TRUE = np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])
