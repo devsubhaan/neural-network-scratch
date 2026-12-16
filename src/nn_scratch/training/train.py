@@ -1,19 +1,18 @@
 import numpy as np
 import os
-#from sklearn.datasets import fetch_openml
-from src.nn_scratch.training import config
-from src.nn_scratch.utils import one_hot
-from src.nn_scratch.network import Network
-from src.nn_scratch.layers import Dense, ReLU
-from src.nn_scratch.optimizers import SGD
-from src.nn_scratch.activations import softmax
-from src.nn_scratch.initializers import xavier_init
-from src.nn_scratch.losses import categorical_cross_entropy, categorical_cross_entropy_derivative
-from src.nn_scratch.metrics import accuracy
-from src.nn_scratch.data import load_mnist
-from src.nn_scratch.plotting import plot_history
+from nn_scratch.training import config
+from nn_scratch.utils import one_hot
+from nn_scratch.network import Network
+from nn_scratch.layers import Dense, ReLU
+from nn_scratch.optimizers import SGD, Adam
+from nn_scratch.activations import softmax
+from nn_scratch.initializers import xavier_init
+from nn_scratch.losses import categorical_cross_entropy, categorical_cross_entropy_derivative
+from nn_scratch.metrics import accuracy
+from nn_scratch.data import load_mnist
+from nn_scratch.plotting import plot_history
 
-# python3 -m src.nn_scratch.training.train
+# python -m nn_scratch.training.train  (after: pip install -e .)
 
 def main():
     rng = np.random.default_rng(config.SEED)
@@ -29,19 +28,22 @@ def main():
     network = Network([Dense(784, config.HIDDEN, rng), ReLU(), 
                        Dense(config.HIDDEN, n_classes, rng, init=xavier_init)])
 
-    loaded = os.path.exists(config.WEIGHTS_PATH)
+    # RETRAIN=True trains from fresh weights; False reuses saved weights if they exist
+    loaded = os.path.exists(config.WEIGHTS_PATH) and not config.RETRAIN
     if loaded:
         network.load(config.WEIGHTS_PATH)
         print(f"Loaded saved weights from {config.WEIGHTS_PATH}")
     else:
-        print("No saved weights found, training from scratch")
+        print("Training from scratch")
 
-    optimizer = SGD(learning_rate=config.LEARNING_RATE)
+    optimizers = {"sgd": SGD, "adam": Adam}
+    optimizer = optimizers[config.OPTIMIZER](learning_rate=config.LEARNING_RATE[config.OPTIMIZER])
+    print(f"Optimizer: {config.OPTIMIZER} (lr={config.LEARNING_RATE[config.OPTIMIZER]})")
 
     probs = softmax(network.forward(x_train))
-    print(f"Start loss: {categorical_cross_entropy(probs, y_onehot):.4f}")
+    print(f"Start loss: {categorical_cross_entropy(y_onehot, probs):.4f}")
 
-    epochs = config.EPOCHS if (config.RETRAIN or not loaded) else 0
+    epochs = 0 if loaded else config.EPOCHS
     plots = {"train_loss": [], "test_loss": [], "train_acc": [], "test_acc": []}
 
     for epoch in range(epochs):
@@ -58,11 +60,11 @@ def main():
             optimizer.step(network.layers)
 
         train_logits = network.forward(x_train)
-        train_loss = categorical_cross_entropy(softmax(train_logits), y_onehot)
+        train_loss = categorical_cross_entropy(y_onehot, softmax(train_logits))
         train_acc = accuracy(train_logits, y_train)
 
         test_logits = network.forward(x_test)
-        test_loss = categorical_cross_entropy(softmax(test_logits), ytest_onehot)
+        test_loss = categorical_cross_entropy(ytest_onehot, softmax(test_logits))
         test_acc = accuracy(test_logits, y_test)
 
         print(f"Epoch {epoch}: train loss {train_loss:.4f} acc {train_acc:.4f} | "

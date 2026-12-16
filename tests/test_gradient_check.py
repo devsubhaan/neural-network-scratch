@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from src.nn_scratch.layers import Dense, ReLU
-from src.nn_scratch.gradient_check import analytic_grads, forward_loss, numerical_grad, relative_error, one_hot
+from nn_scratch.layers import Dense, ReLU
+from nn_scratch.gradient_check import analytic_grads, forward_loss, numerical_grad, relative_error, one_hot
 
 def assert_gradients_match(layers, x, y_true):
     dx_analytic = analytic_grads(layers, x, y_true)

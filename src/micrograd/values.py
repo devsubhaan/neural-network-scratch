@@ -6,7 +6,7 @@ class Value:
     Stores a single value along with its gradient
     """
 
-    def __init__(self, data, _children=()):
+    def __init__(self, data, _children=(), _op=""):
         """
         Initialises a new Value node
         Tracks the data, gradient, children nodes 
@@ -15,8 +15,9 @@ class Value:
         self.grad = 0
 
         self._children= _children
-        self._previous = set(_children)
-        self.backward = lambda: None
+        self._prev = set(_children)
+        self._op = _op
+        self._backward = lambda: None
 
     def __add__(self, other):
         """
@@ -47,8 +48,8 @@ class Value:
         out = Value(self.data * other.data, (self, other))
 
         def _backward():
-            self.grad += out.data * out.grad
-            self.other += self.data * out.grad
+            self.grad += other.data * out.grad
+            other.grad += self.data * out.grad
                 
         out._backward = _backward
         
@@ -62,10 +63,10 @@ class Value:
         Applies power rule for the backwards pass
         """
         assert isinstance(other, (int, float)), "Only floats and integers allowed!"
-        out = Value(self.data ** other.data, (self,), f"**{other}")
+        out = Value(self.data ** other, (self,), f"**{other}")
 
         def _backward():
-            self.grad = other * ((self.data) ** (other - 1)) * out.grad
+            self.grad += other * (self.data ** (other - 1)) * out.grad
                 
         out._backward = _backward
         
@@ -76,10 +77,10 @@ class Value:
         Values less than zero become zero
         Values bigger than zero stay
         """
-        out = 0 if self.data < 0 else self.data
+        out = Value(0 if self.data < 0 else self.data, (self,), "ReLU")
 
         def _backward():
-            self.grad = (out.data > 0) * out.grad
+            self.grad += (out.data > 0) * out.grad
                 
         out._backward = _backward
         
@@ -112,7 +113,7 @@ class Value:
         """
         Negates a value turning it negative
         """
-        return self.data * -1
+        return self * -1
 
     def __radd__(self, other):
         """

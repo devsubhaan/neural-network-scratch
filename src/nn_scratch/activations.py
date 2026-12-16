@@ -1,19 +1,26 @@
 import numpy as np
 
-def sigmoid(z: np.ndarray[float]) -> np.ndarray[float]:
-    return 1.0  / (1.0 + np.exp(-z))
 
-def sigmoid_derivative(z: np.ndarray[float]) -> np.ndarray[float]:
-    e_z = np.exp(-z)
-    return e_z * (1.0 + e_z) ** - 2.0
+def sigmoid(z: np.ndarray) -> np.ndarray:
+    # exp(-|z|) never overflows, so this is stable for large positive and negative z
+    z = np.asarray(z, dtype=float)
+    e = np.exp(-np.abs(z))
+    return np.where(z >= 0, 1.0 / (1.0 + e), e / (1.0 + e))[()]  # [()] keeps scalars scalar
 
-def softmax(z: np.ndarray[float]) -> np.ndarray[float]:
+
+def sigmoid_derivative(z: np.ndarray) -> np.ndarray:
+    s = sigmoid(z)
+    return s * (1.0 - s)
+
+
+def softmax(z: np.ndarray) -> np.ndarray:
     e_z = np.exp(z - np.max(z, axis=-1, keepdims=True))
     return e_z / e_z.sum(axis=-1, keepdims=True)
 
-def relu(z: float) -> float:
+
+def relu(z: np.ndarray) -> np.ndarray:
     return np.maximum(0, z)
 
-def relu_derivative(z):
-    return (z > 0) * 1.0
 
+def relu_derivative(z: np.ndarray) -> np.ndarray:
+    return (z > 0) * 1.0

@@ -4,3 +4,7 @@ __pycache__/
 .pytest_cache/
 .vscode
 results/*.npz
+
+# Stray file created when %USERPROFILE% was not expanded (Windows path used under WSL)
+:USERPROFILE\\.claude\\settings*
+*.egg-info/

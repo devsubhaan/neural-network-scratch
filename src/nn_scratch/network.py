@@ -1,6 +1,6 @@
 import numpy as np
 from pathlib import Path
-from src.nn_scratch.activations import softmax
+from nn_scratch.activations import softmax
 
 class Network:
     def __init__(self, layers: list):
@@ -32,6 +32,12 @@ class Network:
         np.savez(path, *[p for p, _ in self.params()])
 
     def load(self, path: str) -> None:
-        data = np.load(path)
-        for i, (p, _) in enumerate(self.params()):
-            p[...] = data[f"arr_{i}"]
+        params = self.params()
+        with np.load(path) as data:
+            if len(data.files) != len(params):
+                raise ValueError(f"{path} has {len(data.files)} arrays, network has {len(params)} parameters")
+            for i, (p, _) in enumerate(params):
+                saved = data[f"arr_{i}"]
+                if saved.shape != p.shape:
+                    raise ValueError(f"Parameter {i}: saved shape {saved.shape} != network shape {p.shape}")
+                p[...] = saved
